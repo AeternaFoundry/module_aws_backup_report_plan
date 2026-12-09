@@ -41,6 +41,22 @@ EOT
       report_template      = string
     })
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_report_plans : (
+        v.report_delivery_channel.formats == null || (alltrue([for x in v.report_delivery_channel.formats : contains(["CSV", "JSON"], x)]))
+      )
+    ])
+    error_message = "must be one of: \"CSV\", \"JSON\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_report_plans : (
+        contains(["BACKUP_JOB_REPORT", "CONTROL_COMPLIANCE_REPORT", "COPY_JOB_REPORT", "RESOURCE_COMPLIANCE_REPORT", "RESTORE_JOB_REPORT"], v.report_setting.report_template)
+      )
+    ])
+    error_message = "must be one of: \"BACKUP_JOB_REPORT\", \"CONTROL_COMPLIANCE_REPORT\", \"COPY_JOB_REPORT\", \"RESOURCE_COMPLIANCE_REPORT\", \"RESTORE_JOB_REPORT\""
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
